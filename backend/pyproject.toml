@@ -10,7 +10,7 @@ python = "^3.11"
 
 # Web framework
 fastapi = ">=0.120,<1"
-uvicorn = { extras = ["standard"], version = ">=0.30,<0.55" }
+uvicorn = { extras = ["standard"], version = ">=0.30,<0.56" }
 python-multipart = ">=0.0.9,<0.0.35"         # form data / file uploads
 
 # Database
