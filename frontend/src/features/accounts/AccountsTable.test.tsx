@@ -13,7 +13,7 @@ describe("AccountsTable", () => {
     it("shows every column", () => {
       renderWithProviders(<AccountsTable accounts={[makeAccount()]} />);
       const table = screen.getByRole("table", { name: "Loan accounts" });
-      for (const h of ["Account", "Borrower", "Principal", "Balance", "Rate", "Next Due", "Status", "Started"]) {
+      for (const h of ["Account", "Borrower", "Principal", "Balance", "Collected", "ROI", "Rate", "Next Due", "Status", "Started"]) {
         expect(within(table).getByRole("columnheader", { name: new RegExp(h) })).toBeInTheDocument();
       }
     });
@@ -33,12 +33,26 @@ describe("AccountsTable", () => {
       expect(within(bodyRows()[0]).getAllByText("—")).toHaveLength(2);
     });
 
+    it("shows collected amount and ROI (collected ÷ principal) per account", () => {
+      renderWithProviders(
+        <AccountsTable
+          accounts={[
+            makeAccount({ id: "a", borrow_amount: "1000.00", total_paid: "250.00" }),
+            makeAccount({ id: "b", borrow_amount: "100.00", total_paid: "112.50" }),
+          ]}
+        />,
+      );
+      expect(screen.getByText("$250.00")).toBeInTheDocument();
+      expect(screen.getByText("25.0%")).toBeInTheDocument();
+      expect(screen.getByText("112.5%")).toHaveClass("lt-success-text");
+    });
+
     it("styles a cleared balance as success and an over-principal balance as danger", () => {
       renderWithProviders(
         <AccountsTable
           accounts={[
-            makeAccount({ id: "a", account_name: "Paid", current_balance: "0.00" }),
-            makeAccount({ id: "b", account_name: "Grew", borrow_amount: "100.00", current_balance: "150.00" }),
+            makeAccount({ id: "a", account_name: "Paid", current_balance: "0.00", total_paid: "7.00" }),
+            makeAccount({ id: "b", account_name: "Grew", borrow_amount: "100.00", current_balance: "150.00", total_paid: "9.00" }),
           ]}
         />,
       );

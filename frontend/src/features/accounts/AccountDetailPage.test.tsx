@@ -125,12 +125,15 @@ describe("AccountDetailPage", () => {
       expect(screen.getByRole("link", { name: "Accounts" })).toHaveAttribute("href", "/accounts");
     });
 
-    it("shows principal, rate and the account's balance when there are no payments", async () => {
+    it("shows principal, collected amount, ROI, rate and the account's balance", async () => {
+      accounts.get.mockResolvedValue(makeAccount({ total_paid: "250.00" }));
       renderPage();
       await ready();
       const kpis = within(screen.getByLabelText("Account summary"));
       expect(kpis.getByText("$1,000.00")).toBeInTheDocument();
       expect(kpis.getByText("$500.00")).toBeInTheDocument();
+      expect(kpis.getByText("$250.00")).toBeInTheDocument();
+      expect(kpis.getByText("ROI 25.0%")).toBeInTheDocument();
       expect(kpis.getByText("5.00%")).toBeInTheDocument();
     });
 

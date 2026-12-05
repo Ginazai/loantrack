@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { StatusBadge } from "../../components/common";
 import type { LoanAccount } from "../../types";
+import { summariseRoi } from "../dashboard/roi";
 import { formatCurrency, formatDate, formatRate, isOverdue } from "../../utils/dateUtils";
 
 interface Props {
@@ -27,12 +28,14 @@ type ColKey =
   | "borrower_name"
   | "borrow_amount"
   | "current_balance"
+  | "total_paid"
+  | "roi"
   | "rate"
   | "next_due_date"
   | "status"
   | "start_date";
 
-const NUMERIC: ColKey[] = ["borrow_amount", "current_balance", "rate"];
+const NUMERIC: ColKey[] = ["borrow_amount", "current_balance", "total_paid", "roi", "rate"];
 // Dates and status tags must never wrap onto two lines.
 const NOWRAP: ColKey[] = ["next_due_date", "start_date", "status"];
 
@@ -44,6 +47,8 @@ const FULL_COLS: { key: ColKey; header: string }[] = [
   { key: "borrower_name", header: "Borrower" },
   { key: "borrow_amount", header: "Principal" },
   { key: "current_balance", header: "Balance" },
+  { key: "total_paid", header: "Collected" },
+  { key: "roi", header: "ROI" },
   { key: "rate", header: "Rate" },
   { key: "next_due_date", header: "Next Due" },
   { key: "status", header: "Status" },
@@ -90,6 +95,8 @@ export function AccountsTable({ accounts, variant = "full", pageSize = 20 }: Pro
             : full
               ? null
               : Number(a.borrow_amount),
+        total_paid: Number(a.total_paid ?? 0),
+        roi: summariseRoi([a]).recoveredPct,
         rate: Number(a.rate),
         next_due_date: a.next_due_date ?? "",
         status: a.status,
@@ -123,6 +130,18 @@ export function AccountsTable({ accounts, variant = "full", pageSize = 20 }: Pro
         const cls =
           n <= 0 ? "lt-success-text" : n > Number.parseFloat(a.borrow_amount) ? "lt-danger-text" : "";
         return <span className={cls}>{formatCurrency(raw)}</span>;
+      }
+      case "total_paid":
+        return formatCurrency(a.total_paid ?? "0");
+      case "roi": {
+        // Same figure as the dashboard panel: collected ÷ principal.
+        const { invested, recoveredPct } = summariseRoi([a]);
+        if (invested <= 0) return "—";
+        return (
+          <span className={recoveredPct >= 100 ? "lt-success-text" : undefined}>
+            {recoveredPct.toFixed(1)}%
+          </span>
+        );
       }
       case "rate":
         return formatRate(a.rate);
