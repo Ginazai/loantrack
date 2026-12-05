@@ -24,6 +24,7 @@ import {
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { summariseRoi } from "../dashboard/roi";
 import { accountsApi, adminApi, paymentsApi, webhooksApi } from "../../api";
 import {
   ConfirmDialog,
@@ -187,6 +188,7 @@ export function AccountDetailPage() {
   // The backend owns the definition of "current balance" (interest accrued since the last
   // payment, imported history, payments in an open cycle) so the list, dashboard and this
   // page cannot disagree. A payment's balance_after is a point-in-time record, not that.
+  const roiText = `${summariseRoi([account]).recoveredPct.toFixed(1)}%`;
   const displayBalance = account.current_balance ?? account.borrow_amount;
 
   const progressPct = Math.max(
@@ -245,6 +247,11 @@ export function AccountDetailPage() {
       <section className="lt-kpis" aria-label="Account summary">
         <StatCard title="Principal" value={formatCurrency(account.borrow_amount)} />
         <StatCard title="Current Balance" value={formatCurrency(displayBalance)} />
+        <StatCard
+          title="Collected"
+          value={formatCurrency(account.total_paid ?? "0")}
+          desc={`ROI ${roiText}`}
+        />
         <StatCard title="Interest Rate" value={formatRate(account.rate)} />
         <StatCard
           title="Next Due"
