@@ -28,7 +28,7 @@ python-jose = { extras = ["cryptography"], version = "^3.3.0" }   # JWT
 bcrypt = ">=4.0.0,<6.0.0"
 
 # Encryption at rest
-cryptography = ">=46.0.6,<51"      # used by python-jose
+cryptography = ">=46.0.6,<52"      # used by python-jose
 
 # HTTP client (used by HubSpot integration)
 httpx = ">=0.27,<0.29"
